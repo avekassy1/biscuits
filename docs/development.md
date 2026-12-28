@@ -26,5 +26,6 @@ The test cannot click Chrome's permission prompt, so check the real prompts by h
 - **Words:** edit `src/vocab.js`. The comment at the top explains the format.
 - **Spelling:** do not edit `src/spelling-data.js`. Generate it with
   `node tools/gen-spelling.js path/to/varcon.txt`, using `varcon.txt` from VarCon.
-- **Releases:** a pushed tag `v<manifest version>` runs the checks and attaches the zip to a GitHub release.
+- **Releases:** a pushed tag `v<manifest version>` runs the checks, attaches the zip to a GitHub release and submits it to the Chrome Web
+  Store (see [releasing](releasing.md)).
   The store listing text is in [store/listing.md](../store/listing.md).

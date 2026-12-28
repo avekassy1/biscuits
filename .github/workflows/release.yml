@@ -11,7 +11,6 @@ jobs:
   checks:
     uses: ./.github/workflows/ci.yml
 
-  # Store upload is not automated yet: it comes after the first manual submission (issue #3).
   release:
     needs: checks
     runs-on: ubuntu-24.04
@@ -31,3 +30,54 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" dist/*.zip --verify-tag --generate-notes
+
+  # Setup: docs/releasing.md. No stored secrets: Google trusts this job's OIDC token.
+  store:
+    needs: release
+    runs-on: ubuntu-24.04
+    environment: chrome-web-store
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+      CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+      GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+    steps:
+      - name: Skip if the store is not configured
+        id: config
+        run: |
+          missing=
+          for name in CWS_PUBLISHER_ID CWS_EXTENSION_ID GCP_WORKLOAD_IDENTITY_PROVIDER GCP_SERVICE_ACCOUNT; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::Chrome Web Store upload skipped. Missing repository variables:$missing (see docs/releasing.md)."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.config.outputs.ready
+        with:
+          persist-credentials: false
+      - name: Download the zip from the GitHub release
+        if: steps.config.outputs.ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$GITHUB_REF_NAME" --pattern '*.zip' --dir dist
+      - name: Get a short-lived Chrome Web Store token
+        if: steps.config.outputs.ready
+        id: auth
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ env.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ env.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+      - name: Upload and submit for review
+        if: steps.config.outputs.ready
+        env:
+          CWS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: sh store/publish.sh dist/*.zip
