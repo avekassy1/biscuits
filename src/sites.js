@@ -61,14 +61,18 @@
     if (!pending || (!answered && stale(pending))) return;
     if (!(await chrome.permissions.contains({ origins: pending.origins }))) return;
     // Merge into the list as it is now: a pending change can be applied some time later.
-    const site = pending.site && { picked: [...new Set([...picked, pending.site])].sort() };
+    const { site: added, replaces } = pending;
+    // An edit: the old site and its grant go only now that the new one is allowed.
+    if (replaces) return removeSites({ picked }, 'picked', [replaces], added);
+    const site = added && { picked: [...new Set([...picked, added])].sort() };
     await chrome.storage.local.set({ ...pending.set, ...site });
     await chrome.storage.local.remove('pending');
   }
 
-  // Call straight from a click or submit: Chrome needs the user gesture. `site` joins the pick list.
-  function grant(origins, set, site) {
-    chrome.storage.local.set({ pending: { origins, set, site, at: Date.now() } });
+  // Call straight from a click or submit: Chrome needs the user gesture. `site` joins the pick list,
+  // in place of `replaces` if given.
+  function grant(origins, set, site, replaces) {
+    chrome.storage.local.set({ pending: { origins, set, site, replaces, at: Date.now() } });
     return chrome.permissions.request({ origins }).then(async (granted) => {
       if (granted) await commit(true);
       else await chrome.storage.local.remove('pending');
@@ -100,9 +104,11 @@
     return true;
   }
 
-  // Call straight from a click (see grant).
-  async function removeSites(state, list, sites) {
+  // Call straight from a click (see grant). `added` takes the removed sites' place (an edit).
+  async function removeSites(state, list, sites, added) {
     const rest = state[list].filter((s) => !sites.includes(s));
+    if (added && !rest.includes(added)) rest.push(added);
+    rest.sort();
     chrome.storage.local.remove('pending');
     const saved = chrome.storage.local.set({ [list]: rest });
     if (list === 'picked') {
@@ -116,6 +122,15 @@
       await removed;
     }
     await saved;
+  }
+
+  // Call straight from a submit (see grant). `had`: Chrome lets us see `from` now.
+  async function editSite(state, list, from, to, had) {
+    if (from === to) return true;
+    // A subdomain of a site we can see needs no prompt, and is re-asked for inside this click.
+    if (list === 'picked' && state.siteMode === 'pick' && !(had && matches(to, from))) return grant([pattern(to)], {}, to, from);
+    await removeSites(state, list, [from], to);
+    return true;
   }
 
   // Call straight from a click or submit (see grant).
@@ -161,6 +176,7 @@
     has,
     addSite,
     removeSites,
+    editSite,
     pickOnly,
     countHover,
     shows,
