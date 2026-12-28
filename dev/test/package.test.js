@@ -8,8 +8,9 @@ const path = require('node:path');
 test('packaging fails when a listed path is missing', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'biscuits-package-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  fs.cpSync(path.join(__dirname, '../store/package.sh'), path.join(dir, 'store/package.sh'));
-  fs.writeFileSync(path.join(dir, 'manifest.json'), '{"version":"0"}');
+  fs.cpSync(path.join(__dirname, '../../store/package.sh'), path.join(dir, 'store/package.sh'));
+  fs.mkdirSync(path.join(dir, 'extension'));
+  fs.writeFileSync(path.join(dir, 'extension/manifest.json'), '{"version":"0"}');
   execFileSync('git', ['init', '-q'], { cwd: dir });
   execFileSync('git', ['add', '.'], { cwd: dir }); // only manifest.json of the shipped paths exists
   const run = spawnSync('sh', ['store/package.sh'], { cwd: dir, encoding: 'utf8' });
@@ -18,7 +19,7 @@ test('packaging fails when a listed path is missing', (t) => {
 });
 
 test('one build gives the Chrome/Edge zip and a Firefox zip that differs only in the manifest', (t) => {
-  const root = path.join(__dirname, '..');
+  const root = path.join(__dirname, '../..');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'biscuits-package-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   for (const file of execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean)) {
@@ -27,7 +28,7 @@ test('one build gives the Chrome/Edge zip and a Firefox zip that differs only in
   execFileSync('git', ['init', '-q'], { cwd: dir });
   execFileSync('git', ['add', '.'], { cwd: dir });
   execFileSync('sh', ['store/package.sh'], { cwd: dir });
-  const source = fs.readFileSync(path.join(root, 'manifest.json'), 'utf8');
+  const source = fs.readFileSync(path.join(root, 'extension/manifest.json'), 'utf8');
   const { version } = JSON.parse(source);
   const unzip = (...args) => execFileSync('unzip', args, { cwd: dir, encoding: 'utf8' });
   const chrome = `dist/biscuits-${version}.zip`;

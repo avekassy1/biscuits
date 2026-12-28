@@ -22,12 +22,13 @@ SOFTWARE.
 
 -------------------------------------------------------------------------------
 
-Not covered by the licence above:
+Not covered by the licence above (paths are those in the repository; the packaged
+extension has no extension/ prefix):
 
-1. The illustration by hendi perkasa (media/hendi-perkasa-QdXCpGTDtbU-unsplash.svg)
-   and everything derived from it: the icons (media/16.png, media/48.png,
-   media/128.png) and its appearance in the images under store/images/. It is
+1. The illustration by hendi perkasa (extension/media/hendi-perkasa-QdXCpGTDtbU-unsplash.svg)
+   and everything derived from it: the icons (extension/media/16.png, extension/media/48.png,
+   extension/media/128.png) and its appearance in the images under store/images/. It is
    used under the Unsplash License: https://unsplash.com/license
 
-2. The spelling data derived from VarCon (src/spelling-data.js), which is
-   covered by the notices in VARCON-LICENSE.txt.
+2. The spelling data derived from VarCon (extension/src/spelling-data.js), which is
+   covered by the notices in extension/VARCON-LICENSE.txt.

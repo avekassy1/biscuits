@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildDictionary, swapText, restoreOriginal, listSwaps } = require('../src/swap.js');
+const { buildDictionary, swapText, restoreOriginal, listSwaps } = require('../../extension/src/swap.js');
 
 const spelling = { gb: { color: 'colour', organize: 'organise' }, us: { colour: 'color', metre: 'meter' } };
 const vocab = `

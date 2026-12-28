@@ -1,4 +1,4 @@
-<p align="center"><img src="media/hendi-perkasa-QdXCpGTDtbU-unsplash.svg" width="128" height="128" alt="Two chocolate chip cookies"></p>
+<p align="center"><img src="extension/media/hendi-perkasa-QdXCpGTDtbU-unsplash.svg" width="128" height="128" alt="Two chocolate chip cookies"></p>
 
 <h1 align="center">Biscuits</h1>
 
@@ -15,7 +15,7 @@ For Chrome or Edge:
 
 1. Download this repository and unzip it, or run `git clone https://github.com/avekassy1/biscuits.git`.
 2. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
-3. Click **Load unpacked** and select the repository folder.
+3. Click **Load unpacked** and select the `extension` folder inside it.
 
 A welcome page opens.
 
@@ -80,6 +80,6 @@ Pull requests are welcome. Read [how it works](docs/how-it-works.md) and the [de
 
 - Cookie illustration by [hendi perkasa](https://unsplash.com/illustrations/QdXCpGTDtbU) on Unsplash, used under
   the [Unsplash License](https://unsplash.com/license).
-- Spelling data from VarCon. See [VARCON-LICENSE.txt](VARCON-LICENSE.txt).
+- Spelling data from VarCon. See [VARCON-LICENSE.txt](extension/VARCON-LICENSE.txt).
 - The code is [MIT licensed](LICENSE). The MIT licence does not cover the illustration, the icons and images made
   from it, or the VarCon spelling data.

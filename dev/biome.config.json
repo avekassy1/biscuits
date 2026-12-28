@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "files": { "includes": ["**/*.js", "**/*.mjs", "**/*.json", "!src/spelling-data.js", "!package-lock.json"] },
+  "files": { "includes": ["**/*.js", "**/*.mjs", "**/*.json", "!extension/src/spelling-data.js", "!dev/package-lock.json"] },
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 140 },
   "linter": {

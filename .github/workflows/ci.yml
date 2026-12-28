@@ -21,10 +21,10 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm test
+      - run: npm --prefix dev ci
+      - run: npm --prefix dev run lint
+      - run: npm --prefix dev run format:check
+      - run: npm --prefix dev test
       - name: Scan history for secrets (gitleaks)
         env:
           VERSION: 8.30.1

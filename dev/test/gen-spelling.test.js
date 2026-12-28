@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseVarcon } = require('../tools/gen-spelling.js');
+const { parseVarcon } = require('../gen-spelling.js');
 
 const sample = `
 # color <verified> (level 35)

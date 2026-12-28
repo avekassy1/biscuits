@@ -1,7 +1,7 @@
 // The chrome.* half of sites.js, against an in-memory stand-in for storage and permissions.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const sites = require('../src/sites.js');
+const sites = require('../../extension/src/sites.js');
 
 const host = (pattern) => pattern.slice('*://'.length, -'/*'.length);
 const contains = (outer, inner) =>

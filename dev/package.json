@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "scripts": {
+    "lint": "cd .. && biome lint --config-path=dev/biome.config.json",
+    "format": "cd .. && biome format --write --config-path=dev/biome.config.json",
+    "format:check": "cd .. && biome format --config-path=dev/biome.config.json",
+    "test": "cd .. && node --test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12"
+  }
+}
