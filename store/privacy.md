@@ -21,7 +21,7 @@ Biscuits is a browser extension that swaps British and American words on web pag
 The theme choice is kept in the extension's `localStorage`; the other settings and the count are kept in the
 browser's local extension storage. None of them are synced. Removing the extension deletes them.
 
-If you choose all sites except excluded ones, Chrome also loads the Biscuits script on excluded sites. There it
+If you choose all sites except excluded ones, the browser also loads the Biscuits script on excluded sites. There it
 checks your settings, then stays idle: it does not change or underline any text.
 
 ## Sharing
@@ -36,7 +36,7 @@ including the Limited Use requirements.
 ## Your control
 
 You choose which sites Biscuits can see, and can change or withdraw that access in Biscuits settings or in
-Chrome's extension settings at any time.
+your browser's extension settings at any time.
 
 ## Contact
 

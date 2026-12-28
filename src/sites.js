@@ -1,6 +1,9 @@
 // Which sites Biscuits runs on. Loaded by the service worker, the extension pages, the content script and node:test.
 (() => {
   const ALL = '*://*/*';
+  // For the messages that name the browser.
+  const UA = globalThis.navigator?.userAgent ?? '';
+  const BROWSER = UA.includes('Firefox/') ? 'Firefox' : UA.includes('Edg/') ? 'Edge' : 'Chrome';
   const IP = /^(\d+(\.\d+){3}|\[[0-9a-f:]+\])$/; // v4, or bracketed v6 as URL.hostname gives it
   // Domains whose subdomains belong to different owners: listing one would cover all of them.
   // ponytail: a short heuristic, not the Public Suffix List; rarer suffixes get through. Bundle the PSL if that matters.
@@ -173,6 +176,7 @@
 
   const api = {
     ALL,
+    BROWSER,
     parseSite,
     pattern,
     matches,

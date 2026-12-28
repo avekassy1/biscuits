@@ -1,6 +1,7 @@
 // Keeps the registered content script and the stored rule in step with the settings and with
 // what Chrome currently allows.
-importScripts('sites.js');
+// Chrome and Edge run this as a service worker. Firefox runs an event page, whose manifest loads sites.js first.
+if (typeof importScripts === 'function') importScripts('sites.js');
 const { ALL, pattern, ruleFor, commit, load, has, countHover } = BiscuitsSites;
 const ID = 'biscuits';
 const JS = ['src/spelling-data.js', 'src/vocab.js', 'src/sites.js', 'src/swap.js', 'src/content.js'];
