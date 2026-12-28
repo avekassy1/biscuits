@@ -8,13 +8,19 @@
 
 ## Install
 
-The Chrome Web Store link is not available yet. For now, load Biscuits from source. You need Chrome 123 or later.
+The store links are not available yet. For now, load Biscuits from source. You need Chrome or Edge 123 or later,
+or Firefox 148 or later.
+
+For Chrome or Edge:
 
 1. Download this repository and unzip it, or run `git clone https://github.com/avekassy1/biscuits.git`.
-2. Open `chrome://extensions` and turn on **Developer mode**.
+2. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and select the repository folder.
 
 A welcome page opens.
+
+For Firefox, you also need Node and `zip`. Run `sh store/package.sh`, open `about:debugging#/runtime/this-firefox`,
+click **Load Temporary Add-on** and select `dist/biscuits-<version>-firefox.zip`. Firefox removes it when you quit.
 
 ## Suggest a word
 
@@ -62,8 +68,9 @@ a hover count stay in your browser. Read the [privacy policy](store/privacy.md).
 - Biscuits does not support `file://` pages.
 - It sometimes swaps a capitalised proper name.
 - It does not match a phrase that formatting splits (`<b>zip</b> code`).
-- It cannot reach browser pages, the Chrome Web Store, the built-in PDF viewer or closed shadow roots.
+- It cannot reach browser pages, the browser's own add-on store, the built-in PDF viewer or closed shadow roots.
 - If you upgrade from version 1.0, reload the pages that were already open.
+- In Firefox, reload open pages after an update: until then they keep their words and ignore changes of direction.
 
 ## Contribute
 

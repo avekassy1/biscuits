@@ -1,6 +1,7 @@
-const { ALL, grant, load, pickOnly } = BiscuitsSites;
+const { ALL, BROWSER, grant, load, pickOnly } = BiscuitsSites;
 const dictionaries = Biscuits.buildDictionary(BiscuitsSpelling, BiscuitsVocab);
 const form = document.getElementById('form');
+for (const el of document.querySelectorAll('.browser')) el.textContent = BROWSER;
 const samples = [...document.querySelectorAll('[data-swap]')].map((el) => [el, el.textContent]);
 
 // The sample is written in American; for "American" it is swapped back from the British version.
@@ -52,7 +53,7 @@ form.addEventListener('submit', async (event) => {
   if (siteMode === 'pick') await pickOnly(set, picked);
   else if (!(await grant([ALL], set))) {
     document.getElementById('error').textContent =
-      'Chrome wasn’t allowed to give access to all sites, so nothing is running. Try again, or choose “Only sites I pick”.';
+      `${BROWSER} wasn’t allowed to give access to all sites, so nothing is running. Try again, or choose “Only sites I pick”.`;
   }
 });
 

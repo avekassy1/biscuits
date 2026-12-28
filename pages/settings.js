@@ -1,4 +1,5 @@
-const { ALL, parseSite, pattern, grant, load, has, addSite, removeSites, editSite, pickOnly, declined, shows } = BiscuitsSites;
+const { ALL, BROWSER, parseSite, pattern, grant, load, has, addSite, removeSites, editSite, pickOnly, declined, shows } = BiscuitsSites;
+for (const el of document.querySelectorAll('.browser')) el.textContent = BROWSER;
 let state; // kept current so clicks can call permissions.request without awaiting first
 let editing; // { list, site } of the entry whose address is being changed
 

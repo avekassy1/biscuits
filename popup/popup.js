@@ -1,4 +1,4 @@
-const { ALL, parseSite, pattern, matches, grant, load, has, addSite, removeSites, declined, refusal, shows } = BiscuitsSites;
+const { ALL, BROWSER, parseSite, pattern, matches, grant, load, has, addSite, removeSites, declined, refusal, shows } = BiscuitsSites;
 const $ = (id) => document.getElementById(id);
 let site; // the current tab's site, or null
 let web; // the current tab is an http(s) page
@@ -32,7 +32,7 @@ async function render() {
     : running
       ? 'Biscuits is running here'
       : !allAccess
-        ? 'Chrome is no longer letting Biscuits see all sites'
+        ? `${BROWSER} is no longer letting Biscuits see all sites`
         : pick
           ? 'Biscuits can’t see this site'
           : 'Excluded: Biscuits leaves it alone';

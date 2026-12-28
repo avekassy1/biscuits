@@ -55,3 +55,62 @@ test('a failed upload is not submitted', (t) => {
 test('a rejected submission fails', (t) => {
   assert.equal(publish(t, 'SUCCEEDED', 'REJECTED').status, 1);
 });
+
+// Same for the Edge and Firefox scripts. `replies` maps a URL ending to a JSON body; -D gets a Location header.
+function run(t, script, env, replies) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'biscuits-publish-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const cases = Object.entries(replies).map(([end, body]) => `  *${end}) printf '%s\\n' '${JSON.stringify(body)}' ;;`);
+  const fake = `#!/bin/sh
+headers=
+while [ $# -gt 1 ]; do [ "$1" = -D ] && headers=$2; shift; done
+[ -z "$headers" ] || printf 'HTTP/2 202\\r\\nLocation: op-1\\r\\n' > "$headers"
+echo "$1" >> "${dir}/calls"
+case $1 in
+${cases.join('\n')}
+esac
+`;
+  fs.writeFileSync(path.join(dir, 'curl'), fake, { mode: 0o755 });
+  fs.writeFileSync(path.join(dir, 'sleep'), '#!/bin/sh\n', { mode: 0o755 });
+  const result = spawnSync('sh', [path.join(__dirname, '../store', script), 'x.zip'], {
+    encoding: 'utf8',
+    env: { PATH: `${dir}:${process.env.PATH}`, ...env },
+  });
+  assert.doesNotMatch(result.stdout + result.stderr, /secret-key/);
+  const calls = fs.readFileSync(path.join(dir, 'calls'), 'utf8').trim().split('\n');
+  return { status: result.status, calls: calls.map((url) => url.replace(/^https:\/\/[^/]+/, '')) };
+}
+
+const edgeEnv = { EDGE_API_KEY: 'secret-key', EDGE_CLIENT_ID: 'c', EDGE_PRODUCT_ID: 'p' };
+const draft = '/v1/products/p/submissions/draft/package';
+
+test('Edge: uploads, waits, submits, waits', (t) => {
+  const ok = { status: 'Succeeded' };
+  assert.deepEqual(run(t, 'publish-edge.sh', edgeEnv, { '/operations/op-1': ok, '/package': {}, '/submissions': {} }), {
+    status: 0,
+    calls: [draft, `${draft}/operations/op-1`, '/v1/products/p/submissions', '/v1/products/p/submissions/operations/op-1'],
+  });
+});
+
+test('Edge: a failed upload is not submitted', (t) => {
+  const result = run(t, 'publish-edge.sh', edgeEnv, { '/operations/op-1': { status: 'Failed' }, '/package': {} });
+  assert.deepEqual(result, { status: 1, calls: [draft, `${draft}/operations/op-1`] });
+});
+
+const amoEnv = { AMO_JWT_ISSUER: 'i', AMO_JWT_SECRET: 'secret-key' };
+const upload = '/api/v5/addons/upload/';
+const versions = '/api/v5/addons/addon/biscuits@avekassy1.github.io/versions/';
+
+test('Firefox: uploads, waits for validation, creates the version', (t) => {
+  const replies = {
+    '/upload/': { uuid: 'u1' },
+    '/upload/u1/': { processed: true, valid: true, validation: { message: 'two\nlines' } },
+    '/versions/': { id: 7 },
+  };
+  assert.deepEqual(run(t, 'publish-amo.sh', amoEnv, replies), { status: 0, calls: [upload, `${upload}u1/`, versions] });
+});
+
+test('Firefox: an invalid upload is not submitted', (t) => {
+  const replies = { '/upload/': { uuid: 'u1' }, '/upload/u1/': { processed: true, valid: false } };
+  assert.deepEqual(run(t, 'publish-amo.sh', amoEnv, replies), { status: 1, calls: [upload, `${upload}u1/`] });
+});
