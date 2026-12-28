@@ -60,7 +60,7 @@ test('a rejected submission fails', (t) => {
 function run(t, script, env, replies) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'biscuits-publish-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const cases = Object.entries(replies).map(([end, body]) => `  *${end}) echo '${JSON.stringify(body)}' ;;`);
+  const cases = Object.entries(replies).map(([end, body]) => `  *${end}) printf '%s\\n' '${JSON.stringify(body)}' ;;`);
   const fake = `#!/bin/sh
 headers=
 while [ $# -gt 1 ]; do [ "$1" = -D ] && headers=$2; shift; done
@@ -104,7 +104,7 @@ const versions = '/api/v5/addons/addon/biscuits@avekassy1.github.io/versions/';
 test('Firefox: uploads, waits for validation, creates the version', (t) => {
   const replies = {
     '/upload/': { uuid: 'u1' },
-    '/upload/u1/': { processed: true, valid: true },
+    '/upload/u1/': { processed: true, valid: true, validation: { message: 'two\nlines' } },
     '/versions/': { id: 7 },
   };
   assert.deepEqual(run(t, 'publish-amo.sh', amoEnv, replies), { status: 0, calls: [upload, `${upload}u1/`, versions] });

@@ -77,6 +77,7 @@ Upload the same `dist/biscuits-<version>.zip`. Use the text and images above, wi
 - **Description:** replace "Chrome's prompt" with "Edge's prompt", and the "Good to know" sentence with: "Good to
   know: a proper name is occasionally swapped, and Edge does not let extensions change some pages (such as the
   Edge Add-ons website and the built-in PDF viewer)."
+- **Screenshots:** leave out `3-welcome.png` (its text names Chrome).
 - **Extension logo:** `media/128.png` (300x300 is recommended, 128x128 is the minimum).
 - **Category:** Productivity. **Visibility:** Public, all markets.
 - **Privacy:** single purpose, permission justifications, remote code (No), data usage and privacy policy URL as above.
@@ -104,4 +105,4 @@ No account needed. Build: sh store/package.sh (needs node, git, zip). It copies 
 Test: on install a welcome page opens. Keep "All sites except excluded", choose "American → British", press "Continue" and allow the permission. On an American English page, "color" becomes "colour" with a dotted underline; hover to see the original.
 ```
 
-- **Screenshots:** those in `store/images/`. They were taken in Chrome; the pages look the same in Firefox.
+- **Screenshots:** those in `store/images/`, without `3-welcome.png` (its text names Chrome).

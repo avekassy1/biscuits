@@ -22,7 +22,7 @@ operation() {
   tries=0
   while [ "$tries" -lt 60 ]; do
     reply=$(call "$url/operations/${id##*/}") || { echo "Status check failed: $reply" >&2; return 1; }
-    case $(echo "$reply" | jq -r .status) in
+    case $(printf '%s\n' "$reply" | jq -r .status) in
       Succeeded) echo "$reply"; return 0 ;;
       InProgress) sleep 10; tries=$((tries + 1)) ;;
       *) break ;;

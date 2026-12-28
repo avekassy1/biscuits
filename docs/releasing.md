@@ -3,7 +3,7 @@
 Set `version` in `manifest.json`, merge to `main`, then push the tag `v<version>`. The release workflow:
 
 1. Runs the checks. It stops if the tag is not on `main` or does not match the manifest version.
-2. Creates a GitHub release with the zip.
+2. Creates a GitHub release with both zips.
 3. Uploads that zip to the Chrome Web Store and submits it for review (`store/publish.sh`, API v2).
 4. Does the same for Edge Add-ons (`store/publish-edge.sh`) and, with the Firefox zip, for addons.mozilla.org
    (`store/publish-amo.sh`).
@@ -120,11 +120,9 @@ The add-on ID is `biscuits@avekassy1.github.io` (`store/package.sh`). It cannot 
    gh secret set AMO_JWT_SECRET --env firefox-add-ons
    ```
 
-The job sends no source archive. If a version changes generated files and a reviewer asks for the source, upload
-`git archive -o dist/source.zip HEAD` on the version's page.
-
 ## If the Edge or Firefox job fails
 
 - Both stores refuse a version that they already have, so the first tag that a job can upload must be higher than
   your manual upload.
-- If the upload succeeded and the submission failed, finish it in the store's dashboard.
+- If the upload succeeded and the submission failed: for Edge, publish the draft in Partner Center; for Firefox,
+  re-run the job.
