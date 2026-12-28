@@ -11,12 +11,13 @@ async function render() {
   document.querySelector(`input[value="${state.mode}"]`).checked = true;
   const { siteMode } = state;
   $('setup').hidden = !!siteMode;
-  $('status').hidden = $('action').hidden = !siteMode;
+  $('status').hidden = $('action').hidden = $('sites').hidden = !siteMode;
   if (!siteMode) return;
 
   const pick = siteMode === 'pick';
   $('modeName').textContent = pick ? 'Only sites you pick ·' : 'All sites except excluded ·';
   const list = pick ? 'picked' : 'excluded';
+  $('sites').textContent = `See and edit ${pick ? 'my' : 'excluded'} sites (${state[list].length})`;
   const listed = site ? state[list].filter((s) => matches(site, s)) : [];
   const allAccess = pick || (await has(ALL));
   const access = pick ? (await Promise.all(listed.map((s) => has(pattern(s))))).includes(true) : allAccess;

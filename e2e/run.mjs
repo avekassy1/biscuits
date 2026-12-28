@@ -488,6 +488,47 @@ async function grantedCopy() {
   assert.equal(await local.evaluate('main.textContent'), ORIGINAL, 'excluded site untouched');
   await local.send('Page.close');
 
+  // --- seeing and editing the lists ---
+  assert.deepEqual(await popup.evaluate('[sites.textContent, sites.getAttribute("href"), sites.checkVisibility()]'), [
+    'See and edit excluded sites (1)',
+    '../pages/settings.html',
+    true,
+  ]);
+  const click = async (label) => {
+    await settings.evaluate(`document.querySelector('[aria-label="${label}"]').click()`);
+    await sleep(500);
+  };
+  const submit = async (value) => {
+    await settings.evaluate(`document.activeElement.value = '${value}'; document.activeElement.form.requestSubmit()`);
+    await sleep(700);
+  };
+  const excluded = async () => (await state(settings)).excluded;
+  await click('Edit localhost');
+  assert.equal(await focused(), 'New address for localhost');
+  await submit('not a site');
+  assert.match(await message('excluded'), /Enter a site/);
+  await settings.evaluate(`document.activeElement.value = 'half-typed'; chrome.storage.local.set({ mode: 'us' })`);
+  await sleep(500);
+  assert.deepEqual(
+    [await focused(), await settings.evaluate('document.activeElement.value')],
+    ['New address for localhost', 'half-typed'],
+    're-rendering keeps the edit',
+  );
+  await settings.evaluate(`chrome.storage.local.set({ mode: 'gb' })`);
+  await settings.send('Page.bringToFront');
+  await settings.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', windowsVirtualKeyCode: 27 });
+  await sleep(500);
+  assert.deepEqual([await focused(), await message('excluded'), await excluded()], ['Edit localhost', '', ['localhost']]);
+  await click('Edit localhost');
+  await submit('https://www.example.com/page');
+  assert.deepEqual([await focused(), await excluded()], ['Edit example.com', ['example.com']]);
+  const unexcluded = await open(`http://localhost:${server.address().port}/`);
+  assert.equal(await unexcluded.evaluate('main.textContent'), SWAPPED, 'the old address is no longer excluded');
+  await unexcluded.send('Page.close');
+  await click('Edit example.com');
+  await submit('localhost');
+  assert.deepEqual(await excluded(), ['localhost']);
+
   // --- access withheld from chrome://extensions ---
   const manage = await open('chrome://extensions');
   const developer = async (method, args) => {
@@ -517,6 +558,16 @@ async function grantedCopy() {
   now = await state(settings);
   assert.deepEqual(now.matches, ['*://127.0.0.1/*']);
   assert.equal(await popup.evaluate('action.textContent'), 'Remove this site');
+  assert.equal(await popup.evaluate('sites.textContent'), 'See and edit my sites (1)');
+  await developer('addHostPermission', `'${id}', '*://*.example.org/*'`);
+  await click('Edit 127.0.0.1');
+  await submit('example.org');
+  now = await state(settings);
+  assert.deepEqual([now.picked, now.matches, now.pending], [['example.org'], ['*://*.example.org/*'], undefined]);
+  await click('Edit example.org');
+  await submit('127.0.0.1');
+  now = await state(settings);
+  assert.deepEqual([now.picked, now.matches], [['127.0.0.1'], ['*://127.0.0.1/*']]);
   const odd = [
     ['my_app.example.com', '*://*.my_app.example.com/*'],
     ['[::1]', '*://[::1]/*'],

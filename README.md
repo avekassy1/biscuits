@@ -41,7 +41,8 @@ Then click the toolbar icon:
 A swapped word has a dotted underline. Hover over it to see the original. After 30 hovers, the tooltip offers
 once to hide the underlines.
 
-In **Settings** you can change the mode, direction, underlines, hover and theme, and edit both site lists.
+In **Settings** you can change the mode, direction, underlines, hover and theme, and see, edit and
+remove the sites in both lists.
 The **Dictionary** page lists every swap.
 
 ## Privacy

@@ -13,7 +13,9 @@
   li span{flex:1;overflow-wrap:anywhere}
   li button{min-height:32px;padding:4px 10px;font-size:13px}
   form{display:flex;gap:8px}
-  .err:empty{margin-top:-20px}
+  li[data-editing]{flex-direction:column;align-items:stretch;gap:0}
+  li form{flex-wrap:wrap}
+  .panel>.err:empty{margin-top:-20px}
   .check{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
   .check input{width:18px;height:18px;accent-color:var(--accent-edge)}
   @media(max-width:700px){.lists{grid-template-columns:1fr}}
@@ -30,15 +32,6 @@
     <p class="muted">Both lists are kept when you switch.</p>
     <p class="err" id="modeError" role="alert"></p>
     <p id="revoked" hidden>Chrome is no longer letting Biscuits see all sites, so it is paused. <button id="allowAll">Allow access to all sites</button></p>
-    <fieldset><legend>Words</legend><div class="seg">
-      <label><input type="radio" name="mode" value="gb">American → British</label>
-      <label><input type="radio" name="mode" value="us">British → American</label>
-      <label><input type="radio" name="mode" value="off">Off</label>
-    </div></fieldset>
-    <fieldset><legend>Swapped words</legend>
-      <label class="check"><input type="checkbox" name="underline">Underline swapped words</label>
-      <label class="check"><input type="checkbox" name="hover">Show original on hover</label>
-    </fieldset>
     <div class="lists">
       <section data-list="picked"><h3>My sites</h3><p class="muted">Used with “Only sites I pick”.</p>
         <ul></ul>
@@ -51,6 +44,15 @@
         <p class="err" role="alert"></p>
       </section>
     </div>
+    <fieldset><legend>Words</legend><div class="seg">
+      <label><input type="radio" name="mode" value="gb">American → British</label>
+      <label><input type="radio" name="mode" value="us">British → American</label>
+      <label><input type="radio" name="mode" value="off">Off</label>
+    </div></fieldset>
+    <fieldset><legend>Swapped words</legend>
+      <label class="check"><input type="checkbox" name="underline">Underline swapped words</label>
+      <label class="check"><input type="checkbox" name="hover">Show original on hover</label>
+    </fieldset>
     <fieldset><legend>Theme</legend><div class="seg">
       <label><input type="radio" name="theme" value="">System</label>
       <label><input type="radio" name="theme" value="light">Light</label>
