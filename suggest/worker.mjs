@@ -71,10 +71,10 @@ ${content}
 const message = (status, text) => page(status, `<p>${text}</p><p><a href="/">Back to the form</a></p>`);
 const closed = () => page(503, '<p>Suggestions are closed at the moment.</p>');
 
-function form(env, status = 200, values = {}, error = '') {
+function form(env, status = 200, values = {}, error = '', invalid = []) {
   const input = ({ name, label, max, hint }) => `<div>
 <label for="${name}">${label}</label>
-<input type="text" id="${name}" name="${name}" maxlength="${max}"${name === 'example' ? '' : ' required'} autocomplete="off" aria-describedby="${name}-hint" value="${escapeHtml(values[name] ?? '')}">
+<input type="text" id="${name}" name="${name}" maxlength="${max}"${name === 'example' ? '' : ' required'} autocomplete="off"${invalid.includes(name) ? ' aria-invalid="true"' : ''} aria-describedby="${name}-hint${invalid.includes(name) ? ' error' : ''}" value="${escapeHtml(values[name] ?? '')}">
 <small id="${name}-hint">${hint}</small>
 </div>`;
   const [word, swap, example] = FIELDS.map(input);
@@ -87,7 +87,7 @@ function form(env, status = 200, values = {}, error = '') {
   return page(
     status,
     `<p>Seen a British or American word that Biscuits should swap? Your suggestion becomes a <strong>public</strong> GitHub issue. No account needed.</p>
-${error ? `<p class="err" role="alert">${error}</p>` : ''}
+${error ? `<p class="err" id="error" role="alert">${error}</p>` : ''}
 <form method="post" action="/">
 ${word}
 ${swap}
@@ -130,7 +130,9 @@ function github(env, path, init = {}) {
 // The newest `cap` suggestions are enough: if all of them are from today, the cap is reached.
 // ponytail: not atomic, parallel requests can overshoot by a few (each needs its own Turnstile solve).
 async function capReached(env) {
-  const cap = Math.min(Number(env.DAILY_CAP) || 10, 100);
+  const set = Number.parseInt(env.DAILY_CAP, 10);
+  const cap = set >= 0 ? Math.min(set, 100) : 10;
+  if (cap === 0) return true;
   const res = await github(env, `?labels=suggestion&state=all&sort=created&direction=desc&per_page=${cap}`);
   if (!res.ok) throw new Error('GitHub list failed');
   const today = new Date().toISOString().slice(0, 10);
@@ -162,16 +164,21 @@ async function submit(request, env) {
 
   const values = { direction: data.get('direction') };
   const errors = [];
+  const invalid = [];
+  const reject = (name, error) => {
+    invalid.push(name);
+    errors.push(error);
+  };
   for (const { name, label, max, pattern, hint } of FIELDS) {
     values[name] = clean(data.get(name));
     const optional = name === 'example';
     if (!values[name]) {
-      if (!optional) errors.push(`${label}: please fill this in.`);
-    } else if (values[name].length > max) errors.push(`${label}: ${max} characters at most.`);
-    else if (!pattern.test(values[name])) errors.push(`${label}: ${hint}`);
+      if (!optional) reject(name, `${label}: please fill this in.`);
+    } else if (values[name].length > max) reject(name, `${label}: ${max} characters at most.`);
+    else if (!pattern.test(values[name])) reject(name, `${label}: ${hint}`);
   }
   if (!Object.hasOwn(DIRECTIONS, values.direction)) errors.push('Direction: please pick one.');
-  if (errors.length) return form(env, 400, values, errors.join(' '));
+  if (errors.length) return form(env, 400, values, errors.join(' '), invalid);
 
   const token = data.get('cf-turnstile-response');
   if (!token || !(await isHuman(env, token))) return form(env, 400, values, 'The spam check failed. Please try again.');

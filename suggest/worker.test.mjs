@@ -144,3 +144,15 @@ test('GitHub failures show an error, not a link', async () => {
   assert.equal((await post()).status, 502);
   assert.equal(created().length, 0);
 });
+
+test('a daily cap of 0 accepts nothing', async () => {
+  assert.equal((await post({}, { DAILY_CAP: '0' })).status, 429);
+  assert.equal(created().length, 0);
+});
+
+test('a rejected field is marked invalid and tied to the error message', async () => {
+  const html = await (await post({ swap: '@x' })).text();
+  assert.match(html, /id="swap"[^>]*aria-invalid="true" aria-describedby="swap-hint error"/);
+  assert.match(html, /id="error"/);
+  assert.doesNotMatch(html, /id="word"[^>]*aria-invalid/);
+});
