@@ -4,10 +4,10 @@ Upload: `sh store/package.sh` (writes `dist/biscuits-<version>.zip`).
 
 ## Store listing
 
-**Title** (from the manifest): Biscuits: British/American words
+**Title** (from the manifest): Biscuits
 
 **Summary** (from the manifest, max 132 characters):
-Swaps British and American words and spelling on web pages. You choose the direction and the sites.
+An extension that shows web pages with the spelling you are used to.
 
 **Description:**
 
