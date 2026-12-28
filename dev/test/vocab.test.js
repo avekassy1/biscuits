@@ -1,8 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildDictionary, swapText } = require('../src/swap.js');
-require('../src/spelling-data.js');
-require('../src/vocab.js');
+const { buildDictionary, swapText } = require('../../extension/src/swap.js');
+require('../../extension/src/spelling-data.js');
+require('../../extension/src/vocab.js');
 
 const { gb, us } = buildDictionary(globalThis.BiscuitsSpelling, globalThis.BiscuitsVocab);
 

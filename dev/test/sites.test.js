@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseSite, pattern, matches, ruleFor, runsOn, topHost } = require('../src/sites.js');
+const { parseSite, pattern, matches, ruleFor, runsOn, topHost } = require('../../extension/src/sites.js');
 
 test('turns typed text or a URL into a site', () => {
   assert.equal(parseSite('  HTTPS://www.BBC.co.uk:443/news?x=1 '), 'bbc.co.uk');

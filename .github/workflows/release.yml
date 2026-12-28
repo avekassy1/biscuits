@@ -24,7 +24,7 @@ jobs:
       - name: Tagged commit must be on main
         run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
       - name: Tag must match the manifest version
-        run: test "$GITHUB_REF_NAME" = "v$(jq -r .version manifest.json)"
+        run: test "$GITHUB_REF_NAME" = "v$(jq -r .version extension/manifest.json)"
       - run: sh store/package.sh
       - name: Attach the zip to a GitHub release
         env:

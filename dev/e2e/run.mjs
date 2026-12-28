@@ -1,5 +1,5 @@
 // Browser test: loads the unpacked extension into headless Chrome and drives it over DevTools.
-// Usage: node e2e/run.mjs "<Chrome for Testing or Chromium binary>" [screenshot.png]
+// Usage: node dev/e2e/run.mjs "<Chrome for Testing or Chromium binary>" [screenshot.png]
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -10,7 +10,7 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const [binary, shot] = process.argv.slice(2);
-const root = fs.realpathSync(path.join(import.meta.dirname, '..'));
+const root = fs.realpathSync(path.join(import.meta.dirname, '../../extension'));
 const idFor = (dir) =>
   [...createHash('sha256').update(dir).digest('hex').slice(0, 32)].map((c) => String.fromCharCode(97 + parseInt(c, 16))).join('');
 

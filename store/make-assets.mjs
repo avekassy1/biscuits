@@ -9,15 +9,16 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const root = fs.realpathSync(path.join(import.meta.dirname, '..'));
+const extension = path.join(root, 'extension');
 const out = path.join(root, 'store', 'images');
 fs.mkdirSync(out, { recursive: true });
 const svg =
-  'data:image/svg+xml;base64,' + fs.readFileSync(path.join(root, 'media/hendi-perkasa-QdXCpGTDtbU-unsplash.svg')).toString('base64');
+  'data:image/svg+xml;base64,' + fs.readFileSync(path.join(extension, 'media/hendi-perkasa-QdXCpGTDtbU-unsplash.svg')).toString('base64');
 
 // A copy that also requires host access, because the permission prompt cannot be clicked from DevTools.
 const copy = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'biscuits-shots-')));
 for (const part of ['manifest.json', 'src', 'pages', 'popup', 'ui', 'media'])
-  fs.cpSync(path.join(root, part), path.join(copy, part), { recursive: true });
+  fs.cpSync(path.join(extension, part), path.join(copy, part), { recursive: true });
 const manifest = JSON.parse(fs.readFileSync(path.join(copy, 'manifest.json')));
 manifest.host_permissions = ['*://*/*'];
 fs.writeFileSync(path.join(copy, 'manifest.json'), JSON.stringify(manifest));
@@ -109,7 +110,7 @@ try {
     `<body style="margin:0"><img src="${svg}" style="display:block;width:112px;height:112px;padding:8px">`,
     128,
     128,
-    'media/128.png',
+    'extension/media/128.png',
     true,
   );
 

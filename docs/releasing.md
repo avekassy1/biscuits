@@ -1,6 +1,6 @@
 # Releasing
 
-Set `version` in `manifest.json`, merge to `main`, then push the tag `v<version>`. The release workflow:
+Set `version` in `extension/manifest.json`, merge to `main`, then push the tag `v<version>`. The release workflow:
 
 1. Runs the checks. It stops if the tag is not on `main` or does not match the manifest version.
 2. Creates a GitHub release with both zips.

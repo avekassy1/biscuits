@@ -20,7 +20,7 @@ esac
 `;
   fs.writeFileSync(path.join(dir, 'curl'), fake, { mode: 0o755 });
   fs.writeFileSync(path.join(dir, 'sleep'), '#!/bin/sh\n', { mode: 0o755 });
-  const run = spawnSync('sh', [path.join(__dirname, '../store/publish.sh'), 'x.zip'], {
+  const run = spawnSync('sh', [path.join(__dirname, '../../store/publish.sh'), 'x.zip'], {
     encoding: 'utf8',
     env: {
       PATH: `${dir}:${process.env.PATH}`,
@@ -72,7 +72,7 @@ esac
 `;
   fs.writeFileSync(path.join(dir, 'curl'), fake, { mode: 0o755 });
   fs.writeFileSync(path.join(dir, 'sleep'), '#!/bin/sh\n', { mode: 0o755 });
-  const result = spawnSync('sh', [path.join(__dirname, '../store', script), 'x.zip'], {
+  const result = spawnSync('sh', [path.join(__dirname, '../../store', script), 'x.zip'], {
     encoding: 'utf8',
     env: { PATH: `${dir}:${process.env.PATH}`, ...env },
   });
