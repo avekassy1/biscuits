@@ -1,6 +1,6 @@
 const { ALL, parseSite, pattern, grant, load, has, addSite, removeSites, editSite, pickOnly, declined, shows } = BiscuitsSites;
 let state; // kept current so clicks can call permissions.request without awaiting first
-let editing; // { list, site, had } of the entry whose address is being changed
+let editing; // { list, site } of the entry whose address is being changed
 
 const check = (name, value) => {
   const input = document.querySelector(`input[name="${name}"][value="${value}"]`);
@@ -19,6 +19,7 @@ async function render() {
   for (const section of document.querySelectorAll('[data-list]')) {
     const list = section.dataset.list;
     const ul = section.querySelector('ul');
+    if (editing?.list === list && !state[list].includes(editing.site)) editing = undefined; // removed elsewhere
     const open = ul.querySelector('li[data-editing]'); // kept, with what was typed in it
     const items = await Promise.all(
       state[list].map(async (site) => {
@@ -27,13 +28,12 @@ async function render() {
         const name = document.createElement('span');
         name.textContent = site;
         li.append(name);
-        const had = list === 'picked' && (await has(pattern(site)));
-        if (list === 'picked' && siteMode === 'pick' && !had) {
+        if (list === 'picked' && siteMode === 'pick' && !(await has(pattern(site)))) {
           name.textContent += ' (no access)';
           li.append(button('Allow', `Allow access to ${site}`, () => add(section, site)));
         }
         li.append(
-          button('Edit', `Edit ${site}`, () => edit({ list, site, had })),
+          button('Edit', `Edit ${site}`, () => edit({ list, site })),
           button('Remove', `Remove ${site}`, () => removeSites(state, list, [site])),
         );
         return li;
@@ -63,19 +63,23 @@ function editor(site) {
   input.setAttribute('aria-label', `New address for ${site}`);
   const save = button('Save', `Save ${site}`);
   save.type = 'submit';
+  input.setAttribute('aria-describedby', 'editError');
   form.append(
     input,
     save,
     button('Cancel', `Cancel editing ${site}`, () => edit(null)),
   );
+  const error = Object.assign(document.createElement('p'), { id: 'editError', className: 'err' });
+  error.setAttribute('role', 'alert');
   form.addEventListener('keydown', (event) => event.key === 'Escape' && edit(null));
-  li.append(form);
+  li.append(form, error);
   return li;
 }
 
 // Opens the editor on `next`, or closes it (null). Only one is open at a time.
 async function edit(next) {
   const last = editing;
+  if (!next && !last) return; // already closed
   editing = next;
   for (const err of document.querySelectorAll('[data-list] .err')) err.textContent = '';
   await render();
@@ -84,12 +88,15 @@ async function edit(next) {
   focus(section, next ? `New address for ${site}` : `Edit ${site}`);
 }
 
-async function save(section, to) {
-  const { list, site: from, had } = editing;
-  if (!(await editSite(state, list, from, to, had))) {
-    section.querySelector('.err').textContent = `Access to ${to} wasn’t allowed, so ${from} is unchanged.`;
-    return;
-  }
+// Says what is wrong with the typed address, next to it.
+function reject(input, message) {
+  input.setAttribute('aria-invalid', 'true');
+  input.closest('li').querySelector('.err').textContent = message;
+}
+
+async function save(section, input, to) {
+  const { list, site: from } = editing;
+  if (!(await editSite(state, list, from, to))) return reject(input, declined(to, false, from));
   await edit(null);
   focus(section, `Edit ${to}`);
 }
@@ -115,8 +122,13 @@ document.addEventListener('submit', async (event) => {
   const section = event.target.closest('[data-list]');
   const input = event.target.querySelector('input');
   const site = parseSite(input.value);
-  if (!site) return (section.querySelector('.err').textContent = 'Enter a site like example.com');
-  if (event.target.closest('li')) return save(section, site);
+  const invalid = 'Enter a site like example.com';
+  const row = event.target.closest('li');
+  if (row) {
+    row.querySelector('.err').textContent = ''; // so the same message is announced again
+    return site ? save(section, input, site) : reject(input, invalid);
+  }
+  if (!site) return (section.querySelector('.err').textContent = invalid);
   if (await add(section, site)) input.value = '';
 });
 

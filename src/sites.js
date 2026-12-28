@@ -28,6 +28,8 @@
 
   const pattern = (site) => (site === 'localhost' || IP.test(site) ? `*://${site}/*` : `*://*.${site}/*`);
   const matches = (host, site) => host === site || host.endsWith('.' + site);
+  // Whether access to `outer` includes `inner`: IPs and localhost cover no subdomains.
+  const covers = (outer, inner) => pattern(outer).startsWith('*://*.') && matches(inner, outer);
 
   // What content scripts obey. `allowed` = picked sites Chrome grants access to.
   function ruleFor({ siteMode, excluded = [] }, allowed, allGranted) {
@@ -62,9 +64,10 @@
     if (!(await chrome.permissions.contains({ origins: pending.origins }))) return;
     // Merge into the list as it is now: a pending change can be applied some time later.
     const { site: added, replaces } = pending;
-    // An edit: the old site and its grant go only now that the new one is allowed.
-    if (replaces) return removeSites({ picked }, 'picked', [replaces], added);
-    const site = added && { picked: [...new Set([...picked, added])].sort() };
+    // An edit: the old site and its grant go only now that the new one is allowed. A grant that
+    // included the new site was dropped before asking (see editSite): dropping it again would take both.
+    if (replaces && !covers(replaces, added)) return removeSites({ picked }, 'picked', [replaces], added);
+    const site = added && { picked: [...new Set([...picked.filter((s) => s !== replaces), added])].sort() };
     await chrome.storage.local.set({ ...pending.set, ...site });
     await chrome.storage.local.remove('pending');
   }
@@ -80,8 +83,8 @@
     });
   }
 
-  const declined = (site, listed) =>
-    `Access to ${site} wasn’t allowed, so ${listed ? 'Biscuits still can’t run there' : 'it wasn’t added'}.`;
+  const declined = (site, listed, replaces) =>
+    `Access to ${site} wasn’t allowed, so ${replaces ? `${replaces} is unchanged` : listed ? 'Biscuits still can’t run there' : 'it wasn’t added'}.`;
 
   // What to say about an unanswered add for this host, if anything. The prompt may still be up, so
   // the change is only dropped once it has expired.
@@ -90,7 +93,7 @@
     if (!host || !pending?.site || !matches(host, pending.site)) return null;
     if (await chrome.permissions.contains({ origins: pending.origins })) return null;
     if (stale(pending)) await chrome.storage.local.remove('pending');
-    return declined(pending.site, picked.includes(pending.site));
+    return declined(pending.site, picked.includes(pending.site), pending.replaces);
   }
 
   const load = () =>
@@ -124,11 +127,19 @@
     await saved;
   }
 
-  // Call straight from a submit (see grant). `had`: Chrome lets us see `from` now.
-  async function editSite(state, list, from, to, had) {
+  // Call straight from a submit (see grant).
+  async function editSite(state, list, from, to) {
     if (from === to) return true;
-    // A subdomain of a site we can see needs no prompt, and is re-asked for inside this click.
-    if (list === 'picked' && state.siteMode === 'pick' && !(had && matches(to, from))) return grant([pattern(to)], {}, to, from);
+    if (list === 'picked' && state.siteMode === 'pick') {
+      let kept = [];
+      // Narrowing: the old grant includes the new one, so it goes first, and the new one (with any
+      // other listed subdomain that relied on it) is asked for in the same click. No prompt if we had it.
+      if (covers(from, to)) {
+        chrome.permissions.remove({ origins: [pattern(from)] }).catch(() => {});
+        kept = state.picked.filter((s) => s !== from && matches(s, from));
+      }
+      return grant([to, ...kept].map(pattern), {}, to, from);
+    }
     await removeSites(state, list, [from], to);
     return true;
   }

@@ -13,7 +13,8 @@
   li span{flex:1;overflow-wrap:anywhere}
   li button{min-height:32px;padding:4px 10px;font-size:13px}
   form{display:flex;gap:8px}
-  li form{flex:1;min-width:0;flex-wrap:wrap}
+  li[data-editing]{flex-direction:column;align-items:stretch;gap:0}
+  li form{flex-wrap:wrap}
   .panel>.err:empty{margin-top:-20px}
   .check{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
   .check input{width:18px;height:18px;accent-color:var(--accent-edge)}
