@@ -18,10 +18,10 @@ let net;
 const reply = (body, status = 200) => Response.json(body, { status });
 beforeEach(() => {
   calls = [];
-  net = { human: true, recent: [], create: 201 };
+  net = { human: true, hostname: 's.example', recent: [], create: 201 };
   mock.method(globalThis, 'fetch', async (url, init = {}) => {
     calls.push({ url: String(url), ...init });
-    if (String(url).includes('siteverify')) return reply({ success: net.human });
+    if (String(url).includes('siteverify')) return reply({ success: net.human, hostname: net.hostname });
     if (init.method !== 'POST') return reply(net.recent);
     return reply({ html_url: 'https://github.com/o/r/issues/7' }, net.create);
   });
@@ -115,12 +115,45 @@ test('an oversized request is refused', async () => {
   assert.equal(calls.length, 0);
 });
 
+test('without Content-Length, reading stops at the cap', { timeout: 2000 }, async () => {
+  let sent = 0;
+  let cancelled = false;
+  const body = new ReadableStream({
+    // Stops at 1 MB so a Worker that reads everything fails instead of hanging.
+    pull(c) {
+      if (sent >= 1e6) return c.close();
+      sent += 1000;
+      c.enqueue(new Uint8Array(1000).fill(97));
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+  const request = new Request('https://s.example/', { method: 'POST', body, duplex: 'half' });
+  assert.equal((await worker.fetch(request, env)).status, 413);
+  assert.ok(sent < 20_000, `read ${sent} bytes`);
+  assert.ok(cancelled);
+  assert.equal(calls.length, 0);
+});
+
 test('no Turnstile token, or a failed check, opens nothing', async () => {
   assert.equal((await post({ 'cf-turnstile-response': '' })).status, 400);
   assert.equal(calls.length, 0);
   net.human = false;
   assert.equal((await post()).status, 400);
   assert.equal(created().length, 0);
+});
+
+test('a token solved on another hostname opens nothing', async () => {
+  net.hostname = 'other.example';
+  assert.equal((await post()).status, 400);
+  assert.equal(created().length, 0);
+});
+
+test('the test secret may answer example.com, a real secret may not', async () => {
+  net.hostname = 'example.com';
+  assert.equal((await post()).status, 400);
+  assert.equal((await post({}, { TURNSTILE_SECRET: '1x0000000000000000000000000000000AA' })).status, 200);
 });
 
 const issueAt = (date) => ({ created_at: date.toISOString() });

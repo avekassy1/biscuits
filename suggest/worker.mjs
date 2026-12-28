@@ -11,6 +11,8 @@ const FIELDS = [
   { name: 'example', label: 'Example sentence (optional)', max: 200, pattern: SENTENCE, hint: 'Plain text, no @, # or brackets.' },
 ];
 const MAX_BODY = 10_000; // room for the fields plus a 2048-character Turnstile token
+// Cloudflare's public always-pass test secret. It reports example.com whatever the real hostname is.
+const TEST_SECRET = '1x0000000000000000000000000000000AA';
 
 const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ENTITIES[c]);
@@ -106,13 +108,14 @@ ${example}
 
 const clean = (s) => (s ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
 
-async function isHuman(env, token) {
+async function isHuman(env, token, hostname) {
   const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token }),
   });
-  return (await res.json()).success === true;
+  const reply = await res.json();
+  return reply.success === true && reply.hostname === (env.TURNSTILE_SECRET === TEST_SECRET ? 'example.com' : hostname);
 }
 
 function github(env, path, init = {}) {
@@ -156,10 +159,22 @@ ${lines.join('\n')}
   };
 }
 
+// Content-Length can be missing, so count while reading. Returning early cancels the stream.
+async function readCapped(request) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request.body ?? []) {
+    size += chunk.byteLength;
+    if (size > MAX_BODY) return null;
+    chunks.push(chunk);
+  }
+  return new Blob(chunks).text();
+}
+
 async function submit(request, env) {
   if (Number(request.headers.get('content-length')) > MAX_BODY) return message(413, 'That is too much text.');
-  const text = await request.text();
-  if (text.length > MAX_BODY) return message(413, 'That is too much text.');
+  const text = await readCapped(request);
+  if (text === null) return message(413, 'That is too much text.');
   const data = new URLSearchParams(text);
 
   const values = { direction: data.get('direction') };
@@ -181,7 +196,8 @@ async function submit(request, env) {
   if (errors.length) return form(env, 400, values, errors.join(' '), invalid);
 
   const token = data.get('cf-turnstile-response');
-  if (!token || !(await isHuman(env, token))) return form(env, 400, values, 'The spam check failed. Please try again.');
+  if (!token || !(await isHuman(env, token, new URL(request.url).hostname)))
+    return form(env, 400, values, 'The spam check failed. Please try again.');
 
   if (await capReached(env)) return message(429, 'We have had enough suggestions for today. Please try again tomorrow.');
   const res = await github(env, '', { method: 'POST', body: JSON.stringify(issue(values)) });
