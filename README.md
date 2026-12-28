@@ -2,10 +2,7 @@
 
 <h1 align="center">Biscuits</h1>
 
-<p align="center">A Chrome extension that shows web pages in the English you are used to.</p>
-
-Biscuits swaps American words and spelling for British ones, or British for American. Elevator becomes lift,
-color becomes colour, and cookie becomes a proper biscuit. It all happens on your device.
+<p align="center">An extension that shows web pages with the spelling you are used to. Born out of frustration with <del>cookie</del> biscuit banners, Biscuits covers American and British English, with more languages and dialects coming soon. It swaps words too, such as elevator and lift.</p>
 
 ![A web page with words swapped to British English, with a tooltip that shows the original word](store/images/1-page.png)
 
