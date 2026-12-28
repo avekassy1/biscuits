@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "biscuits-suggest",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-01",
+  // No Workers Logs: the form logs no IPs or content.
+  "observability": { "enabled": false },
+  "vars": {
+    // The off switch: anything but "true" closes the form.
+    "ENABLED": "true",
+    "DAILY_CAP": "10",
+    "GITHUB_REPO": "avekassy1/biscuits",
+    // Public. Empty keeps the form closed: paste the Turnstile widget's sitekey here.
+    "TURNSTILE_SITEKEY": ""
+  }
+}

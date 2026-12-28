@@ -1,0 +1,146 @@
+import assert from 'node:assert/strict';
+import { beforeEach, mock, test } from 'node:test';
+import worker from './worker.mjs';
+
+const env = {
+  ENABLED: 'true',
+  DAILY_CAP: '3',
+  GITHUB_REPO: 'o/r',
+  GITHUB_TOKEN: 'gh-token',
+  TURNSTILE_SITEKEY: 'site-key',
+  TURNSTILE_SECRET: 'secret-key',
+};
+const valid = { word: 'faucet', swap: 'tap', direction: 'both', example: '', 'cf-turnstile-response': 'tok' };
+
+// The network is the only thing faked: Turnstile and the GitHub API.
+let calls;
+let net;
+const reply = (body, status = 200) => Response.json(body, { status });
+beforeEach(() => {
+  calls = [];
+  net = { human: true, recent: [], create: 201 };
+  mock.method(globalThis, 'fetch', async (url, init = {}) => {
+    calls.push({ url: String(url), ...init });
+    if (String(url).includes('siteverify')) return reply({ success: net.human });
+    if (init.method !== 'POST') return reply(net.recent);
+    return reply({ html_url: 'https://github.com/o/r/issues/7' }, net.create);
+  });
+});
+
+const get = (over = {}, path = '/') => worker.fetch(new Request('https://s.example' + path), { ...env, ...over });
+const post = (fields = {}, over = {}) =>
+  worker.fetch(new Request('https://s.example/', { method: 'POST', body: new URLSearchParams({ ...valid, ...fields }) }), {
+    ...env,
+    ...over,
+  });
+const created = () => calls.filter((c) => c.method === 'POST' && c.url.endsWith('/issues')).map((c) => JSON.parse(c.body));
+
+test('GET serves the form with the Turnstile widget and a locked-down CSP', async () => {
+  const res = await get();
+  const html = await res.text();
+  assert.equal(res.status, 200);
+  for (const name of ['word', 'swap', 'direction', 'example']) assert.match(html, new RegExp(`name="${name}"`));
+  assert.doesNotMatch(html, /name="(name|email)"/);
+  assert.match(html, /data-sitekey="site-key"/);
+  assert.match(res.headers.get('content-security-policy'), /default-src 'none'/);
+});
+
+test('unknown paths are 404', async () => {
+  assert.equal((await get({}, '/nope')).status, 404);
+});
+
+for (const [why, over] of [
+  ['switched off', { ENABLED: 'false' }],
+  ['the switch is unset', { ENABLED: undefined }],
+  ['no sitekey is configured', { TURNSTILE_SITEKEY: '' }],
+]) {
+  test(`closed when ${why}: no form, no network`, async () => {
+    for (const res of [await get(over), await post({}, over)]) {
+      assert.equal(res.status, 503);
+      assert.doesNotMatch(await res.text(), /<form/);
+    }
+    assert.equal(calls.length, 0);
+  });
+}
+
+test('a valid suggestion opens a labelled issue and shows its link', async () => {
+  const res = await post({ example: 'Turn off the faucet, please.' });
+  assert.equal(res.status, 200);
+  assert.match(await res.text(), /href="https:\/\/github\.com\/o\/r\/issues\/7"/);
+  const [issue] = created();
+  assert.deepEqual(issue.labels, ['suggestion']);
+  assert.equal(issue.title, 'Suggestion: faucet → tap');
+  assert.match(issue.body, /^Status: open `suggestion`/m);
+  assert.match(issue.body, /```text\nword: faucet\nswap: tap\ndirection: Both ways\nexample: Turn off the faucet, please\.\n```/);
+  const verify = calls.find((c) => c.url.includes('siteverify'));
+  assert.deepEqual(JSON.parse(verify.body), { secret: 'secret-key', response: 'tok' });
+});
+
+test('links and newlines in the example stay inside the code block', async () => {
+  await post({ example: 'see www.evil.example/x\r\n\r\nmore' });
+  const { body } = created()[0];
+  const [before, block, after] = body.split('```');
+  assert.match(block, /\nexample: see www\.evil\.example\/x more\n/);
+  assert.doesNotMatch(before + after, /evil/);
+});
+
+for (const [why, fields] of [
+  ['a missing word', { word: '  ' }],
+  ['a long word', { word: 'a'.repeat(41) }],
+  ['a long example', { example: 'a'.repeat(201) }],
+  ['a mention', { example: 'hi @octocat' }],
+  ['a markdown link', { example: '[x](http://a.example)' }],
+  ['HTML', { swap: '<img src=x>' }],
+  ['a code fence', { example: '```' }],
+  ['a bidi control', { word: 'tap\u202e' }],
+  ['an issue reference', { example: 'fixes #1' }],
+  ['an unknown direction', { direction: 'up' }],
+]) {
+  test(`rejects ${why} before any network call`, async () => {
+    const res = await post(fields);
+    assert.equal(res.status, 400);
+    assert.match(await res.text(), /role="alert"/);
+    assert.equal(calls.length, 0);
+  });
+}
+
+test('a rejected form keeps the input, escaped', async () => {
+  const html = await (await post({ word: '"><script>' })).text();
+  assert.match(html, /value="&quot;&gt;&lt;script&gt;"/);
+  assert.doesNotMatch(html, /"><script>/);
+});
+
+test('an oversized request is refused', async () => {
+  assert.equal((await post({ junk: 'a'.repeat(20000) })).status, 413);
+  assert.equal(calls.length, 0);
+});
+
+test('no Turnstile token, or a failed check, opens nothing', async () => {
+  assert.equal((await post({ 'cf-turnstile-response': '' })).status, 400);
+  assert.equal(calls.length, 0);
+  net.human = false;
+  assert.equal((await post()).status, 400);
+  assert.equal(created().length, 0);
+});
+
+const issueAt = (date) => ({ created_at: date.toISOString() });
+
+test('the daily cap counts issues created today (UTC), open or closed', async () => {
+  const now = new Date();
+  net.recent = [issueAt(now), issueAt(now), issueAt(new Date(now - 48 * 3600e3))];
+  assert.equal((await post()).status, 200);
+  assert.match(calls.find((c) => c.url.includes('labels=')).url, /labels=suggestion&state=all/);
+  net.recent = [issueAt(now), issueAt(now), issueAt(now)];
+  calls = [];
+  assert.equal((await post()).status, 429);
+  assert.equal(created().length, 0);
+});
+
+test('GitHub failures show an error, not a link', async () => {
+  net.create = 500;
+  assert.equal((await post()).status, 502);
+  net.recent = { message: 'Bad credentials' };
+  calls = [];
+  assert.equal((await post()).status, 502);
+  assert.equal(created().length, 0);
+});
