@@ -1,0 +1,45 @@
+# Biscuits privacy policy
+
+Last updated: 28 December 2026
+
+Biscuits is a browser extension that swaps British and American words on web pages.
+
+**Nothing leaves your device.** Biscuits makes no network requests. It has no server, account, analytics or ads.
+
+## What it handles, and why
+
+- **Text of web pages** on the sites you allow: read to find and swap words. It is processed in memory on your
+  device and is not stored or sent anywhere.
+- **Address of the current page:** used to decide whether Biscuits should run there, and to show the site name in
+  the popup. Your browsing history is not recorded.
+- **Pointer position:** used on your device to tell which swapped word you are hovering over, so Biscuits can
+  show the original. It is not stored.
+- **Your settings:** swap direction, where Biscuits runs, the sites you added or excluded, underline, hover and
+  theme choices.
+- **A count of how often you hover over a swapped word,** used once to offer to hide the underlines.
+
+The theme choice is kept in the extension's `localStorage`; the other settings and the count are kept in the
+browser's local extension storage. None of them are synced. Removing the extension deletes them.
+
+If you choose all sites except excluded ones, Chrome also loads the Biscuits script on excluded sites. There it
+checks your settings, then stays idle: it does not change or underline any text.
+
+## Sharing
+
+Data is not sold, transferred or shared with anyone, not used for advertising or to judge creditworthiness, and
+no person can read it, because it never leaves your device.
+
+The use of information received from Google APIs adheres to the
+[Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq),
+including the Limited Use requirements.
+
+## Your control
+
+You choose which sites Biscuits can see, and can change or withdraw that access in Biscuits settings or in
+Chrome's extension settings at any time.
+
+## Contact
+
+Questions or requests: open an issue at <https://github.com/avekassy1/biscuits/issues>.
+
+Changes to this policy are published on this page with a new date.

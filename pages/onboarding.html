@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" translate="no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Welcome to Biscuits</title>
+<script src="../ui/theme.js"></script>
+<link rel="stylesheet" href="../ui/theme.css">
+<style>
+  .panel{display:grid;gap:20px;justify-items:stretch}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+  .choice{display:block;border:var(--border);border-radius:var(--r);padding:16px;cursor:pointer;background:var(--surface)}
+  .choice.hi{background:var(--hi);border:3px solid var(--accent-edge)}
+  .choice:has(:checked){outline:3px solid var(--ink);outline-offset:2px}
+  .choice input{margin-right:8px;accent-color:var(--accent-edge)}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--accent);color:var(--on-accent)}
+  .spacer{display:block;height:22px}
+  .sample{border:1px dashed var(--muted);border-radius:var(--r-in);padding:16px;margin-top:8px}
+  .cookiebar{margin-top:14px;background:light-dark(#fff,#3a2a1e);border:1px solid light-dark(#777,#a98060);border-radius:8px;padding:14px;box-shadow:0 6px 18px #0003;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .cookiebar p{flex:1 1 280px}
+  .cookiebar button{border:1px solid var(--ink);border-radius:6px;box-shadow:none;cursor:default}
+  .cookiebar button.primary{background:var(--ink);color:var(--surface)}
+  #examples{margin-top:10px}
+  #examples ul{list-style:none;padding:0;margin-bottom:4px}
+  #examples li:last-child{mask-image:linear-gradient(#000 30%,#000a 90%)}
+  #go{justify-self:start}
+  .err:empty{margin-top:-20px}
+  @media(max-width:700px){.choices{grid-template-columns:1fr}}
+</style>
+<main>
+  <header class="brand"><img src="../media/128.png" alt=""><div><h1>Welcome to Biscuits</h1><p class="muted">British/American words. Nothing runs until you press Continue.</p></div></header>
+  <form class="panel" id="form">
+    <fieldset><legend>1. Where should it run?</legend><div class="choices">
+      <label class="choice hi"><span class="badge">Recommended</span><br><input type="radio" name="siteMode" value="except" checked><b>All sites except excluded</b><br><span class="muted">Chrome will ask to read and change all sites.</span></label>
+      <label class="choice"><span class="spacer"></span><input type="radio" name="siteMode" value="pick"><b>Only sites I pick</b><br><span class="muted">Chrome only lets Biscuits see the sites you add.</span></label>
+    </div></fieldset>
+    <fieldset><legend>2. Which way should words swap?</legend><div class="seg">
+      <label><input type="radio" name="mode" value="gb">American → British</label>
+      <label><input type="radio" name="mode" value="us">British → American</label>
+    </div>
+      <div id="examples" hidden><ul></ul><a href="dictionary.html" target="_blank">See the full dictionary</a></div>
+    </fieldset>
+    <div><h3>3. Try it</h3><p class="muted">Pick a direction above and watch. Hover an underlined word to see the original.</p>
+      <div class="sample" id="sample">
+        <p data-swap>My favorite recipe: roast eggplant and zucchini until golden, then bake a cookie the color of toffee.</p>
+        <div class="cookiebar" role="group" aria-label="Demo cookie banner">
+          <p><b data-swap>Cookies on this site</b><br><span data-swap>We use cookies to personalize your visit. This banner is a demo.</span></p>
+          <button type="button" data-swap>Customize</button><button type="button" class="primary" data-swap>Accept all cookies</button>
+        </div>
+      </div>
+    </div>
+    <p class="err" id="error" role="alert"></p>
+    <button class="primary" id="go" disabled>Continue</button>
+  </form>
+  <div class="panel" id="done" hidden>
+    <h2 tabindex="-1">You’re set</h2>
+    <p id="next"></p>
+    <p><a href="settings.html">Settings</a> · <a href="dictionary.html">Dictionary</a></p>
+  </div>
+</main>
+<script src="../src/spelling-data.js"></script>
+<script src="../src/vocab.js"></script>
+<script src="../src/swap.js"></script>
+<script src="../src/sites.js"></script>
+<script src="onboarding.js"></script>
+</html>

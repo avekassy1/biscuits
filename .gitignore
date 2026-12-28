@@ -1,0 +1,18 @@
+# Claude files
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+
+# OS, builds, dependencies
+.DS_Store
+dist/
+node_modules/
+*.zip
+*.crx
+
+# Secrets and keys
+.env
+.env.*
+*.pem
+*.key
+*.p12

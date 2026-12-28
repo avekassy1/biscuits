@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Biscuits: British/American words",
+  "short_name": "Biscuits",
+  "description": "Swaps British and American words and spelling on web pages. You choose the direction and the sites.",
+  "version": "2.0",
+  "minimum_chrome_version": "123",
+  "permissions": ["storage", "scripting", "activeTab"],
+  "optional_host_permissions": ["*://*/*"],
+  "icons": { "16": "media/16.png", "48": "media/48.png", "128": "media/128.png" },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": { "16": "media/16.png", "48": "media/48.png", "128": "media/128.png" }
+  },
+  "background": { "service_worker": "src/background.js" },
+  "options_ui": { "page": "pages/settings.html", "open_in_tab": true }
+}

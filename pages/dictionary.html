@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" translate="no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biscuits dictionary</title>
+<script src="../ui/theme.js"></script>
+<link rel="stylesheet" href="../ui/theme.css">
+<style>
+  search{display:flex}
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  th,td{text-align:left;padding:5px 8px 5px 0;border-bottom:var(--rule);overflow-wrap:anywhere}
+</style>
+<main>
+  <header class="brand"><img src="../media/128.png" alt=""><h1>Biscuits dictionary</h1></header>
+  <p><a href="settings.html">Settings</a></p>
+  <search><input type="search" id="query" aria-label="Search words" placeholder="Search, for example color or aubergine"></search>
+  <p class="muted" id="count" role="status"></p>
+  <div class="panel"><table>
+    <thead><tr><th scope="col">American</th><th scope="col">British</th><th scope="col">Swapped</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</main>
+<script src="../src/spelling-data.js"></script>
+<script src="../src/vocab.js"></script>
+<script src="../src/swap.js"></script>
+<script src="dictionary.js"></script>
+</html>
