@@ -28,8 +28,11 @@ checks your settings, then stays idle: it does not change or underline any text.
 
 ## Sharing
 
-Data is not sold, transferred or shared with anyone, not used for advertising or to judge creditworthiness, and
-no person can read it, because it never leaves your device.
+Data the extension handles is not sold, transferred or shared with anyone, and not used for advertising or to judge
+creditworthiness. It stays in your browser: we never receive it, so we cannot read it.
+
+Word suggestions are different: you choose to send them through the web form, and they are stored and read as
+described above. They are not sold, used for advertising or used to judge creditworthiness.
 
 The use of information received from Google APIs adheres to the
 [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq),
