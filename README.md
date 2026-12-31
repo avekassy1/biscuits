@@ -10,10 +10,11 @@
 
 ## Install
 
-The store links are not available yet. For now, load Biscuits from source. You need Chrome or Edge 123 or later,
-or Firefox 148 or later.
+Get Biscuits from the
+[Chrome Web Store](https://chromewebstore.google.com/detail/ikoeiejifefdllhcpjjfdodcklnmjmjf) (Chrome or Edge 123 or
+later). The Firefox version is still awaiting Mozilla review.
 
-For Chrome or Edge:
+You can also load Biscuits from source. For Chrome or Edge:
 
 1. Download this repository and unzip it, or run `git clone https://github.com/avekassy1/biscuits.git`.
 2. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
@@ -21,8 +22,9 @@ For Chrome or Edge:
 
 A welcome page opens.
 
-For Firefox, you also need Node and `zip`. Run `sh store/package.sh`, open `about:debugging#/runtime/this-firefox`,
-click **Load Temporary Add-on** and select `dist/biscuits-<version>-firefox.zip`. Firefox removes it when you quit.
+For Firefox 148 or later, you also need Node and `zip`. Run `sh store/package.sh`, open
+`about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and select
+`dist/biscuits-<version>-firefox.zip`. Firefox removes it when you quit.
 
 ## Suggest a word
 
