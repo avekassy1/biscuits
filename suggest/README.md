@@ -39,4 +39,4 @@ cp .dev.vars.example .dev.vars
 npx wrangler@4 dev
 ```
 
-Tests run with the rest of the repository: `npm test` at the top level.
+Tests run with the rest of the repository: `npm --prefix dev test` at the top level.

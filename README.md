@@ -25,7 +25,8 @@ click **Load Temporary Add-on** and select `dist/biscuits-<version>-firefox.zip`
 ## Suggest a word
 
 Is a word missing, or did Biscuits swap one that it must leave alone?
-[Open an issue](https://github.com/avekassy1/biscuits/issues). Include:
+Use the [suggestion form](https://biscuits-suggest.oldal.workers.dev/) (no account needed), or
+[open an issue](https://github.com/avekassy1/biscuits/issues). Include:
 
 - the American word and the British word
 - a sentence that uses it
