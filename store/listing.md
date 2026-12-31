@@ -4,10 +4,10 @@ Upload: `sh store/package.sh` (writes `dist/biscuits-<version>.zip`).
 
 ## Store listing
 
-**Title** (from the manifest): Biscuits
+**Title** (from the manifest): Biscuits: the spelling you're used to
 
 **Summary** (from the manifest, max 132 characters):
-An extension that shows web pages with the spelling you are used to.
+Shows web pages in your dialect: cookie or biscuit, color or colour. More languages coming soon.
 
 **Description:**
 
@@ -89,7 +89,7 @@ Upload the same `dist/biscuits-<version>.zip`. Use the text and images above, wi
 Upload `dist/biscuits-<version>-firefox.zip`, channel **On this site** (listed). Desktop only: leave Firefox for
 Android unticked.
 
-- **Name:** Biscuits. **Summary:** as above.
+- **Name:** Biscuits: the spelling you're used to. **Summary:** as above.
 - **Description:** as above, with "Firefox's prompt" and this "Good to know" sentence: "Good to know: a proper name
   is occasionally swapped, and Firefox does not let extensions change some pages (such as addons.mozilla.org and
   the built-in PDF viewer). After an update, reload pages that were already open."
