@@ -93,6 +93,7 @@ Android unticked.
 - **Description:** as above, with "Firefox's prompt" and this "Good to know" sentence: "Good to know: a proper name
   is occasionally swapped, and Firefox does not let extensions change some pages (such as addons.mozilla.org and
   the built-in PDF viewer). After an update, reload pages that were already open."
+- **Screenshots:** those listed above.
 - **Categories:** Language Support. **Licence:** MIT. It covers the code only (see the README credits).
 - **Privacy policy:** paste the text of `store/privacy.md`. Data collection is declared as none in the manifest:
   nothing leaves the device.
