@@ -1,4 +1,5 @@
 // Renders the store icon, screenshots and promo tile from the real extension.
+// 1-cookies.png and 2-recipes.png are not rendered here: they are before/after crops of real websites.
 // Usage: node store/make-assets.mjs "<Chrome for Testing binary>"
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -124,7 +125,6 @@ try {
 
   const onboarding = await open(ext('pages/onboarding.html'), { width: 1024, height: 640, scale: 1.25 });
   await onboarding.run(`document.querySelector('input[value=except]').click(); document.querySelector('input[value=gb]').click()`);
-  await onboarding.shot('store/images/3-welcome.png');
   await onboarding.run('go.click()');
   await sleep(1500);
 
@@ -133,7 +133,7 @@ try {
     r.setStart(n, i); r.setEnd(n, i + 9); const b = r.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`);
   await article.send('Page.bringToFront');
   await article.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
-  const page = await article.shot('store/images/1-page.png');
+  const page = await article.shot();
 
   const popup = await open(ext('popup/popup.html'), {
     width: 320,
@@ -150,7 +150,7 @@ try {
     <img src="${png(panel)}" style="position:absolute;top:16px;right:16px;width:400px;border-radius:12px;box-shadow:0 10px 40px #0006">`,
     1280,
     800,
-    'store/images/2-popup.png',
+    'store/images/3-popup.png',
   );
 
   const settings = await open(ext('pages/settings.html'), { width: 1024, height: 640, scale: 1.25 });
