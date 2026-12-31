@@ -1,15 +1,16 @@
 {
   "manifest_version": 3,
-  "name": "Biscuits",
+  "name": "Biscuits: the spelling you're used to",
   "short_name": "Biscuits",
-  "description": "An extension that shows web pages with the spelling you are used to.",
-  "version": "2.0.2",
+  "description": "Shows web pages in your dialect: cookie or biscuit, color or colour. More languages coming soon.",
+  "version": "2.0.3",
   "minimum_chrome_version": "123",
   "permissions": ["storage", "scripting", "activeTab"],
   "optional_host_permissions": ["*://*/*"],
   "icons": { "16": "media/16.png", "48": "media/48.png", "128": "media/128.png" },
   "action": {
     "default_popup": "popup/popup.html",
+    "default_title": "Biscuits",
     "default_icon": { "16": "media/16.png", "48": "media/48.png", "128": "media/128.png" }
   },
   "background": { "service_worker": "src/background.js" },
