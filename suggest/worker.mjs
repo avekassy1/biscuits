@@ -97,7 +97,7 @@ function form(env, status = 200, values = {}, error = '', invalid = []) {
     .join('\n');
   return page(
     status,
-    `<p>Seen a British or American word that Biscuits should swap? Each suggestion gets its own status page. No account needed.</p>
+    `<p>Seen a British or American word that Biscuits should swap? Each suggestion gets its own status page. No account needed. Please leave out personal details.</p>
 ${error ? `<p class="err" id="error" role="alert">${error}</p>` : ''}
 <form method="post" action="/">
 ${word}
