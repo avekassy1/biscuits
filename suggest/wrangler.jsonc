@@ -6,8 +6,7 @@
   // No Workers Logs: the form logs no IPs or content.
   "observability": { "enabled": false },
   "d1_databases": [
-    // Not created yet: paste the id that `wrangler d1 create biscuits-suggest` prints (see README.md).
-    { "binding": "DB", "database_name": "biscuits-suggest", "database_id": "REPLACE_WITH_DATABASE_ID" }
+    { "binding": "DB", "database_name": "biscuits-suggest", "database_id": "bc0ae7bc-21c0-48da-9588-2bd9551cc54e" }
   ],
   "vars": {
     // The off switch: anything but "true" closes the form.
