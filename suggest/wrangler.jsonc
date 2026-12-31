@@ -11,6 +11,6 @@
     "DAILY_CAP": "10",
     "GITHUB_REPO": "avekassy1/biscuits",
     // Public. Empty keeps the form closed: paste the Turnstile widget's sitekey here.
-    "TURNSTILE_SITEKEY": ""
+    "TURNSTILE_SITEKEY": "0x4AAAAAAHLEQQd80iR1OFj7"
   }
 }

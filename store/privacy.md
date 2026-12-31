@@ -1,10 +1,12 @@
 # Biscuits privacy policy
 
-Last updated: 28 December 2026
+Last updated: 31 December 2026
 
 Biscuits is a browser extension that swaps British and American words on web pages.
 
 **Nothing leaves your device.** Biscuits makes no network requests. It has no server, account, analytics or ads.
+
+Clicking **Suggest a swap** on the dictionary page opens a web form outside the extension, which collects the word, the swap, the direction and an optional example sentence, publishes them in a public GitHub issue and uses Cloudflare Turnstile to check that you are human.
 
 ## What it handles, and why
 
