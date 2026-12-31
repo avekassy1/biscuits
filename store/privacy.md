@@ -6,7 +6,7 @@ Biscuits is a browser extension that swaps British and American words on web pag
 
 **Nothing leaves your device.** Biscuits makes no network requests. It has no server, account, analytics or ads.
 
-Clicking **Suggest a swap** on the dictionary page opens a web form outside the extension, which collects the word, the swap, the direction and an optional example sentence, publishes them in a public GitHub issue and uses Cloudflare Turnstile to check that you are human.
+Clicking **Suggest a swap** on the dictionary page opens a web form outside the extension. The form stores the word, the swap, the direction and an optional example sentence in a Cloudflare D1 database, with the date, a status and the number of times suggested. It asks for no name or email and stores no IP address. The maintainer reads the suggestions, with the help of an AI assistant, to decide what to add. Each suggestion has a status page that anyone with its address can open; it does not show the example sentence. The form uses Cloudflare Turnstile to check that you are human.
 
 ## What it handles, and why
 

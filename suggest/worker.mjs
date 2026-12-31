@@ -1,4 +1,12 @@
-// Public suggestion form: checks Turnstile, then opens a GitHub issue. Logs nothing and stores nothing.
+// Public suggestion form: checks Turnstile, then stores the suggestion in D1. Logs nothing and stores no
+// IP address or personal details.
+
+// The extension's own dictionary, so that the form refuses what Biscuits already swaps.
+import '../extension/src/spelling-data.js';
+import '../extension/src/vocab.js';
+import swapper from '../extension/src/swap.js';
+
+const dictionary = swapper.buildDictionary(globalThis.BiscuitsSpelling, globalThis.BiscuitsVocab);
 
 const DIRECTIONS = { both: 'Both ways', gb: 'American → British', us: 'British → American' };
 
@@ -40,7 +48,7 @@ small{display:block;color:var(--muted);font-size:13px}
 .err{color:var(--err);font-weight:600}
 `;
 
-function page(status, content, head = '') {
+function page(status, content, head = '', headers = {}) {
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -66,6 +74,7 @@ ${content}
       'content-security-policy':
         "default-src 'none'; style-src 'unsafe-inline'; script-src https://challenges.cloudflare.com; " +
         "frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+      ...headers,
     },
   });
 }
@@ -88,7 +97,7 @@ function form(env, status = 200, values = {}, error = '', invalid = []) {
     .join('\n');
   return page(
     status,
-    `<p>Seen a British or American word that Biscuits should swap? Your suggestion becomes a <strong>public</strong> GitHub issue. No account needed.</p>
+    `<p>Seen a British or American word that Biscuits should swap? Each suggestion gets its own status page. No account needed. Please leave out personal details.</p>
 ${error ? `<p class="err" id="error" role="alert">${error}</p>` : ''}
 <form method="post" action="/">
 ${word}
@@ -118,45 +127,47 @@ async function isHuman(env, token, hostname) {
   return reply.success === true && reply.hostname === (env.TURNSTILE_SECRET === TEST_SECRET ? 'example.com' : hostname);
 }
 
-function github(env, path, init = {}) {
-  return fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/issues${path}`, {
-    ...init,
-    headers: {
-      accept: 'application/vnd.github+json',
-      authorization: `Bearer ${env.GITHUB_TOKEN}`,
-      'user-agent': 'biscuits-suggest',
-      'x-github-api-version': '2022-11-28',
-    },
-  });
-}
+const inDictionary = (word, swap, direction) => {
+  const gb = (a, b) => dictionary.gb.get(a) === b;
+  const us = (a, b) => dictionary.us.get(a) === b;
+  if (direction === 'gb') return gb(word, swap);
+  if (direction === 'us') return us(word, swap);
+  return (gb(word, swap) && us(swap, word)) || (us(word, swap) && gb(swap, word));
+};
 
-// The newest `cap` suggestions are enough: if all of them are from today, the cap is reached.
-// ponytail: not atomic, parallel requests can overshoot by a few (each needs its own Turnstile solve).
-async function capReached(env) {
+// Adds a row, or a vote on the same suggestion. The daily cap (UTC) limits new rows only. One statement,
+// so parallel requests cannot overshoot it. Returns the row's id, or null when the cap is reached.
+async function save(env, { word, swap, direction, example }) {
   const set = Number.parseInt(env.DAILY_CAP, 10);
   const cap = set >= 0 ? Math.min(set, 100) : 10;
-  if (cap === 0) return true;
-  const res = await github(env, `?labels=suggestion&state=all&sort=created&direction=desc&per_page=${cap}`);
-  if (!res.ok) throw new Error('GitHub list failed');
-  const today = new Date().toISOString().slice(0, 10);
-  return (await res.json()).filter((issue) => issue.created_at.startsWith(today)).length >= cap;
+  if (cap === 0) return null;
+  const row = await env.DB.prepare(
+    `INSERT INTO suggestions (id, word, swap, direction, example)
+SELECT ?1, ?2, ?3, ?4, ?5
+WHERE EXISTS (SELECT 1 FROM suggestions WHERE word = ?2 AND swap = ?3 AND direction = ?4)
+  OR (SELECT COUNT(*) FROM suggestions WHERE created_at >= date('now')) < ?6
+ON CONFLICT (word, swap, direction) DO UPDATE SET votes = votes + 1
+RETURNING id`,
+  )
+    .bind(crypto.randomUUID(), word, swap, direction, example, cap)
+    .first();
+  return row?.id ?? null;
 }
 
-// Public input is untrusted. In a code block GitHub renders no mentions, links, references or markup,
-// and the allowlists have no backtick or newline, so the input cannot leave the block.
-function issue({ word, swap, direction, example }) {
-  const lines = [`word: ${word}`, `swap: ${swap}`, `direction: ${DIRECTIONS[direction]}`, ...(example ? [`example: ${example}`] : [])];
-  return {
-    title: `Suggestion: ${word} → ${swap}`,
-    labels: ['suggestion'],
-    body: `Status: open \`suggestion\`. Later: \`in progress\`; closed as completed means merged, not yet released; closed as not planned means declined.
-
-From the public form. Unreviewed, untrusted text:
-
-\`\`\`text
-${lines.join('\n')}
-\`\`\``,
-  };
+async function statusPage(env, id) {
+  const row = await env.DB.prepare('SELECT word, swap, direction, status, votes FROM suggestions WHERE id = ?1').bind(id).first();
+  if (!row) return message(404, 'Page not found.');
+  // The example is left out: anyone who suggests the same swap gets this address.
+  return page(
+    200,
+    `<p><strong>${escapeHtml(row.word)} → ${escapeHtml(row.swap)}</strong> (${DIRECTIONS[row.direction]})</p>
+<p>Status: <strong>${escapeHtml(row.status)}</strong></p>
+<p>Times suggested: ${Number(row.votes)}</p>
+<p>Keep this page's address to check back later. <a href="/">Suggest another</a></p>`,
+    '<meta name="robots" content="noindex">',
+    // The address is this page's only protection, so never send it on.
+    { 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' },
+  );
 }
 
 // Content-Length can be missing, so count while reading. Returning early cancels the stream.
@@ -195,32 +206,39 @@ async function submit(request, env) {
   if (!Object.hasOwn(DIRECTIONS, values.direction)) errors.push('Direction: please pick one.');
   if (errors.length) return form(env, 400, values, errors.join(' '), invalid);
 
+  // Stored in lower case with a straight apostrophe, as in the dictionary, so that repeats match.
+  for (const name of ['word', 'swap']) values[name] = values[name].toLowerCase().replaceAll('’', "'");
+  if (inDictionary(values.word, values.swap, values.direction))
+    return form(env, 409, values, 'That swap is already in Biscuits, so there is nothing to add.');
+
   const token = data.get('cf-turnstile-response');
   if (!token || !(await isHuman(env, token, new URL(request.url).hostname)))
     return form(env, 400, values, 'The spam check failed. Please try again.');
 
-  if (await capReached(env)) return message(429, 'We have had enough suggestions for today. Please try again tomorrow.');
-  const res = await github(env, '', { method: 'POST', body: JSON.stringify(issue(values)) });
-  if (res.status !== 201) throw new Error('GitHub create failed');
-  const url = escapeHtml((await res.json()).html_url);
-  return page(
-    200,
-    `<p role="status">Thank you. Your suggestion is now <a href="${url}">this GitHub issue</a>.</p><p><a href="/">Suggest another</a></p>`,
-  );
+  const id = await save(env, values);
+  if (!id) return message(429, 'We have had enough suggestions for today. Please try again tomorrow.');
+  return new Response(null, { status: 303, headers: { location: `/s/${id}` } });
 }
+
+const STATUS_PATH = /^\/s\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname !== '/') return message(404, 'Page not found.');
-    // Fail closed: the form is open only when explicitly switched on and configured.
-    if (env.ENABLED !== 'true' || !env.TURNSTILE_SITEKEY) return closed();
-    if (request.method === 'GET' || request.method === 'HEAD') return form(env);
-    if (request.method !== 'POST') return message(405, 'Method not allowed.');
+    const { pathname } = new URL(request.url);
+    const id = STATUS_PATH.exec(pathname)?.[1];
+    if (!id && pathname !== '/') return message(404, 'Page not found.');
+    const reading = request.method === 'GET' || request.method === 'HEAD';
     try {
+      // Status pages stay readable when the form is switched off.
+      if (id) return reading ? await statusPage(env, id) : message(405, 'Method not allowed.');
+      // Fail closed: the form is open only when explicitly switched on and configured.
+      if (env.ENABLED !== 'true' || !env.TURNSTILE_SITEKEY) return closed();
+      if (reading) return form(env);
+      if (request.method !== 'POST') return message(405, 'Method not allowed.');
       return await submit(request, env);
     } catch {
       // Deliberately not logged: errors could carry user content.
-      return message(502, 'Something went wrong and your suggestion was not saved. Please try again later.');
+      return message(502, 'Something went wrong. Please try again later.');
     }
   },
 };
