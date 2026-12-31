@@ -4,7 +4,9 @@
 
 <p align="center">An extension that shows web pages with the spelling you are used to. Born out of frustration with <del>cookie</del> biscuit banners, Biscuits covers American and British English, with more languages and dialects coming soon.</p>
 
-![A web page with words swapped to British English, with a tooltip that shows the original word](store/images/1-page.png)
+![Before and after on a Guardian cookie banner: "cookies" becomes "biscuits"](store/images/1-cookies.png)
+
+![Before and after on recipe search results: "eggplant" becomes "aubergine"](store/images/2-recipes.png)
 
 ## Install
 
